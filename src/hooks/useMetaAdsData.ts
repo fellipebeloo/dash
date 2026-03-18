@@ -32,7 +32,7 @@ function getDateRange(window: TimeWindow): { startDate: string; endDate: string 
   }
 }
 
-export function useMetaAdsData(window: TimeWindow) {
+export function useMetaAdsData(window: TimeWindow, accountId: string) {
   const [kpis, setKpis] = useState<KPIs | null>(null);
   const [timeseries, setTimeseries] = useState<TimeseriesPoint[]>([]);
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
@@ -41,16 +41,17 @@ export function useMetaAdsData(window: TimeWindow) {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!accountId) return;
     setLoading(true);
     setError(null);
     const { startDate, endDate } = getDateRange(window);
 
     try {
       const [k, ts, c, a] = await Promise.all([
-        fetchKPIs(startDate, endDate),
-        fetchTimeseries(startDate, endDate),
-        fetchCampaigns(startDate, endDate),
-        fetchAds(startDate, endDate),
+        fetchKPIs(startDate, endDate, accountId),
+        fetchTimeseries(startDate, endDate, accountId),
+        fetchCampaigns(startDate, endDate, accountId),
+        fetchAds(startDate, endDate, accountId),
       ]);
       setKpis(k);
       setTimeseries(ts);
@@ -61,7 +62,7 @@ export function useMetaAdsData(window: TimeWindow) {
     } finally {
       setLoading(false);
     }
-  }, [window]);
+  }, [window, accountId]);
 
   useEffect(() => {
     load();

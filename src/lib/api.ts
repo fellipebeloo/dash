@@ -13,24 +13,30 @@ async function fetchJSON<T>(path: string, params?: Record<string, string>): Prom
   return res.json() as Promise<T>;
 }
 
-export function fetchKPIs(startDate: string, endDate: string) {
+export function fetchAccounts() {
+  return fetchJSON<{ accountId: string; name: string; currency: string; timezone: string }[]>(
+    '/api/accounts'
+  );
+}
+
+export function fetchKPIs(startDate: string, endDate: string, accountId: string) {
   return fetchJSON<{
     valorUsado: number;
     alcance: number;
     ctr: number;
     cpm: number;
     frequencia: number;
-  }>(`${BASE}/kpis`, { startDate, endDate });
+  }>(`${BASE}/kpis`, { startDate, endDate, accountId });
 }
 
-export function fetchTimeseries(startDate: string, endDate: string) {
+export function fetchTimeseries(startDate: string, endDate: string, accountId: string) {
   return fetchJSON<{ date: string; valorUsado: number }[]>(
     `${BASE}/timeseries`,
-    { startDate, endDate }
+    { startDate, endDate, accountId }
   );
 }
 
-export function fetchCampaigns(startDate: string, endDate: string) {
+export function fetchCampaigns(startDate: string, endDate: string, accountId: string) {
   return fetchJSON<
     {
       campaignId: string;
@@ -42,10 +48,10 @@ export function fetchCampaigns(startDate: string, endDate: string) {
       resultados: number;
       custoPorResultado: number;
     }[]
-  >(`${BASE}/campaigns`, { startDate, endDate });
+  >(`${BASE}/campaigns`, { startDate, endDate, accountId });
 }
 
-export function fetchAds(startDate: string, endDate: string) {
+export function fetchAds(startDate: string, endDate: string, accountId: string) {
   return fetchJSON<
     {
       adId: string;
@@ -56,13 +62,13 @@ export function fetchAds(startDate: string, endDate: string) {
       ctr: number;
       impressions: number;
     }[]
-  >(`${BASE}/ads`, { startDate, endDate });
+  >(`${BASE}/ads`, { startDate, endDate, accountId });
 }
 
-export function fetchFinanceiro() {
+export function fetchFinanceiro(accountId: string) {
   return fetchJSON<{
     account: { name: string; accountId: string; currency: string; timezone: string };
     months: { monthStart: string; spend: number; tax: number; total: number }[];
     updatedAt: string;
-  }>(`${BASE}/financeiro`);
+  }>(`${BASE}/financeiro`, { accountId });
 }

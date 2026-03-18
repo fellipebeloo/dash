@@ -29,8 +29,34 @@ interface MetaPaginated<T> {
   paging?: { next?: string };
 }
 
+export interface AdAccount {
+  id: string;        // act_XXXXXX — usado para chamadas API
+  account_id: string; // numérico — usado para armazenamento
+  name: string;
+  currency: string;
+  timezone_name: string;
+}
+
+export async function fetchAllAdAccounts(env: Env): Promise<AdAccount[]> {
+  const params = new URLSearchParams({
+    fields: 'account_id,name,currency,timezone_name',
+    limit: '100',
+    access_token: env.META_ACCESS_TOKEN,
+  });
+
+  const res = await fetch(`${BASE}/me/adaccounts?${params}`);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Meta API adaccounts error ${res.status}: ${text}`);
+  }
+
+  const json = (await res.json()) as MetaPaginated<AdAccount>;
+  return json.data || [];
+}
+
 export async function fetchMetaInsights(
   env: Env,
+  actAccountId: string,
   startDate: string,
   endDate: string
 ): Promise<MetaInsightRow[]> {
@@ -52,7 +78,7 @@ export async function fetchMetaInsights(
     access_token: env.META_ACCESS_TOKEN,
   });
 
-  let url: string | null = `${BASE}/${env.META_AD_ACCOUNT_ID}/insights?${params}`;
+  let url: string | null = `${BASE}/${actAccountId}/insights?${params}`;
   const all: MetaInsightRow[] = [];
 
   while (url) {
@@ -69,13 +95,13 @@ export async function fetchMetaInsights(
   return all;
 }
 
-export async function fetchAccountInfo(env: Env) {
+export async function fetchAccountInfo(env: Env, actAccountId: string) {
   const params = new URLSearchParams({
     fields: 'name,currency,timezone_name,account_id',
     access_token: env.META_ACCESS_TOKEN,
   });
 
-  const res = await fetch(`${BASE}/${env.META_AD_ACCOUNT_ID}?${params}`);
+  const res = await fetch(`${BASE}/${actAccountId}?${params}`);
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Meta API account error ${res.status}: ${text}`);
@@ -89,7 +115,12 @@ export async function fetchAccountInfo(env: Env) {
   };
 }
 
-export async function fetchMonthlySpend(env: Env, startDate: string, endDate: string) {
+export async function fetchMonthlySpend(
+  env: Env,
+  actAccountId: string,
+  startDate: string,
+  endDate: string
+) {
   const params = new URLSearchParams({
     level: 'account',
     time_increment: 'monthly',
@@ -98,7 +129,7 @@ export async function fetchMonthlySpend(env: Env, startDate: string, endDate: st
     access_token: env.META_ACCESS_TOKEN,
   });
 
-  const res = await fetch(`${BASE}/${env.META_AD_ACCOUNT_ID}/insights?${params}`);
+  const res = await fetch(`${BASE}/${actAccountId}/insights?${params}`);
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Meta API monthly error ${res.status}: ${text}`);

@@ -2,12 +2,16 @@ import type { Env } from '../../lib/types';
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
+    const url = new URL(context.request.url);
+    const accountId = url.searchParams.get('accountId') || '';
+
     const db = context.env.DB;
 
     const accountResult = await db
       .prepare(
-        `SELECT account_id, name, currency, timezone_name FROM meta_account LIMIT 1`
+        `SELECT account_id, name, currency, timezone_name FROM meta_account WHERE account_id = ?1`
       )
+      .bind(accountId)
       .first<{
         account_id: string;
         name: string;
@@ -28,8 +32,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       .prepare(
         `SELECT month_start AS monthStart, spend, tax, total, updated_at
         FROM meta_financeiro
+        WHERE account_id = ?1
         ORDER BY month_start ASC`
       )
+      .bind(accountId)
       .all<{
         monthStart: string;
         spend: number;

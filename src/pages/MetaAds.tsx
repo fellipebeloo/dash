@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { TimeWindow } from '../types';
+import { useAccount } from '../context/AccountContext';
 import { useMetaAdsData } from '../hooks/useMetaAdsData';
 import TimeWindowPicker from '../components/TimeWindowPicker';
 import KPICards from '../components/KPICards';
@@ -9,7 +10,11 @@ import AdTable from '../components/AdTable';
 
 export default function MetaAds() {
   const [window, setWindow] = useState<TimeWindow>('30d');
-  const { kpis, timeseries, campaigns, ads, loading } = useMetaAdsData(window);
+  const { selectedAccount } = useAccount();
+  const { kpis, timeseries, campaigns, ads, loading } = useMetaAdsData(
+    window,
+    selectedAccount?.accountId || ''
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -38,7 +43,7 @@ export default function MetaAds() {
               background: 'var(--green)',
             }}
           />
-          Conta Meta Ads
+          {selectedAccount?.name || 'Conta Meta Ads'}
         </div>
 
         <h1

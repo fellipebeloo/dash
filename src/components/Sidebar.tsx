@@ -1,6 +1,9 @@
 import { NavLink } from 'react-router-dom';
+import { useAccount } from '../context/AccountContext';
 
 export default function Sidebar() {
+  const { accounts, selectedAccount, setSelectedAccount } = useAccount();
+
   return (
     <aside
       style={{
@@ -18,13 +21,13 @@ export default function Sidebar() {
       }}
     >
       {/* Brand */}
-      <div style={{ padding: '0 20px', marginBottom: '24px' }}>
+      <div style={{ padding: '0 20px', marginBottom: '16px' }}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            marginBottom: '4px',
+            marginBottom: '12px',
           }}
         >
           <div
@@ -39,12 +42,42 @@ export default function Sidebar() {
               fontSize: 13,
               fontWeight: 700,
               color: '#fff',
+              flexShrink: 0,
             }}
           >
             B
           </div>
           <span style={{ fontSize: 14, fontWeight: 600 }}>Meta Dashboard</span>
         </div>
+
+        {/* Account selector */}
+        {accounts.length > 0 && (
+          <select
+            value={selectedAccount?.accountId || ''}
+            onChange={(e) => {
+              const acc = accounts.find((a) => a.accountId === e.target.value);
+              if (acc) setSelectedAccount(acc);
+            }}
+            style={{
+              width: '100%',
+              background: 'var(--surface-alt)',
+              border: '1px solid var(--border)',
+              borderRadius: 6,
+              color: 'var(--text)',
+              fontSize: 12,
+              fontFamily: 'var(--sans)',
+              padding: '6px 8px',
+              cursor: 'pointer',
+              outline: 'none',
+            }}
+          >
+            {accounts.map((acc) => (
+              <option key={acc.accountId} value={acc.accountId}>
+                {acc.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Divider */}

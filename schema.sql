@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS meta_account (
 CREATE TABLE IF NOT EXISTS meta_ad_metrics (
   ad_id TEXT NOT NULL,
   date_ref TEXT NOT NULL,
+  account_id TEXT NOT NULL DEFAULT '',
   ad_name TEXT,
   adset_id TEXT,
   adset_name TEXT,
@@ -34,11 +35,14 @@ CREATE TABLE IF NOT EXISTS meta_ad_metrics (
 
 CREATE INDEX IF NOT EXISTS idx_metrics_date ON meta_ad_metrics (date_ref);
 CREATE INDEX IF NOT EXISTS idx_metrics_campaign ON meta_ad_metrics (campaign_id, date_ref);
+CREATE INDEX IF NOT EXISTS idx_metrics_account ON meta_ad_metrics (account_id, date_ref);
 
 CREATE TABLE IF NOT EXISTS meta_financeiro (
-  month_start TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL,
+  month_start TEXT NOT NULL,
   spend REAL NOT NULL DEFAULT 0,
   tax REAL NOT NULL DEFAULT 0,
   total REAL NOT NULL DEFAULT 0,
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (account_id, month_start)
 );

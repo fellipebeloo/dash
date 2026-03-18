@@ -1,23 +1,26 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useAccount } from '../context/AccountContext';
 import { fetchFinanceiro } from '../lib/api';
-import { formatBRL, monthLabel, shortMonthLabel, formatDateTimeBR } from '../lib/format';
+import { formatBRL, monthLabel, formatDateTimeBR } from '../lib/format';
 import type { FinanceiroData, FinanceiroMonth } from '../types';
 
 const MONTH_FILTERS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 export default function Financeiro() {
+  const { selectedAccount } = useAccount();
   const [data, setData] = useState<FinanceiroData | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterMonth, setFilterMonth] = useState<number | null>(null);
   const [filterYear, setFilterYear] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!selectedAccount) return;
     setLoading(true);
-    fetchFinanceiro()
+    fetchFinanceiro(selectedAccount.accountId)
       .then(setData)
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [selectedAccount]);
 
   const years = useMemo(() => {
     if (!data) return [];
@@ -68,7 +71,7 @@ export default function Financeiro() {
             marginBottom: 8,
           }}
         >
-          {data?.account?.name || 'Conta Meta Ads'}
+          {selectedAccount?.name || 'Conta Meta Ads'}
         </div>
 
         <h1 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 4px' }}>
